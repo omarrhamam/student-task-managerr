@@ -10,6 +10,8 @@ let tasks = [];
 let currentFilter = "all";
 let searchTerm = "";
 let currentPriority = "all";
+let dueFrom = "";
+let dueTo = "";
 let sortAscending = true;
 let toastTimeout;
 let latestLoad = 0;
@@ -68,12 +70,23 @@ async function loadTasks() {
     params.set("search", searchTerm);
   }
 
+  // NEW FEATURE: Due-date range filtering
+  if (dueFrom) {
+    params.set("due_from", dueFrom);
+  }
+
+  if (dueTo) {
+    params.set("due_to", dueTo);
+  }
+
   // Fetch all tasks separately when filters are active
   // so the summary statistics remain accurate.
   const hasActiveFilters =
     currentFilter !== "all" ||
     currentPriority !== "all" ||
-    Boolean(searchTerm);
+    Boolean(searchTerm) ||
+    Boolean(dueFrom) ||
+    Boolean(dueTo);
 
   try {
     const [filteredTasks, allTasks] = await Promise.all([
@@ -146,12 +159,14 @@ function renderTasks(taskItems) {
     const isFiltered =
       currentFilter !== "all" ||
       currentPriority !== "all" ||
-      Boolean(searchTerm);
+      Boolean(searchTerm) ||
+      Boolean(dueFrom) ||
+      Boolean(dueTo);
 
     renderMessage(
       isFiltered ? "No tasks found" : "A fresh start",
       isFiltered
-        ? "Try another view or search, and your tasks will show up here."
+        ? "Try changing your filters or search to find your tasks."
         : "Add your first task and make today count."
     );
 
@@ -388,7 +403,53 @@ document.querySelector("#priority-filter").addEventListener("change", (event) =>
   currentPriority = event.target.value;
   loadTasks();
 });
+// NEW FEATURE: Due-date range filtering
+const dueFromInput = document.querySelector("#due-from-filter");
+const dueToInput = document.querySelector("#due-to-filter");
+const dateFilterError = document.querySelector("#date-filter-error");
 
+document.querySelector("#apply-date-filter").addEventListener("click", () => {
+  const from = dueFromInput.value;
+  const to = dueToInput.value;
+
+  dateFilterError.textContent = "";
+
+  if (!dueFromInput.validity.valid || !dueToInput.validity.valid) {
+    dateFilterError.textContent = "Please enter valid dates.";
+    return;
+  }
+
+  if (from && to && from > to) {
+    dateFilterError.textContent =
+      "Start date must not be after end date.";
+    return;
+  }
+
+  dueFrom = from;
+  dueTo = to;
+
+  loadTasks();
+});
+
+document.querySelector("#clear-date-filter").addEventListener("click", () => {
+  dueFromInput.value = "";
+  dueToInput.value = "";
+
+  dueFrom = "";
+  dueTo = "";
+
+  dateFilterError.textContent = "";
+
+  loadTasks();
+});
+
+dueFromInput.addEventListener("input", () => {
+  dateFilterError.textContent = "";
+});
+
+dueToInput.addEventListener("input", () => {
+  dateFilterError.textContent = "";
+});
 // Due-date sorting
 document.querySelector("#sort-button").addEventListener("click", (event) => {
   sortAscending = !sortAscending;

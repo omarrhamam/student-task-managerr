@@ -172,3 +172,114 @@ h1 em { font-style: normal; color: var(--green); }
   border-color: #8fb6a3;
   box-shadow: 0 0 0 3px #8fb6a322;
 }
+/* NEW FEATURE: Due-date range filtering */
+
+.date-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f0f1ee;
+}
+
+.date-filter-title {
+  color: var(--green-dark);
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.date-filter-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #7c8982;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.date-filter-field input {
+  height: 33px;
+  min-width: 0;
+  padding: 0 8px;
+  color: var(--ink);
+  font-size: 11px;
+  background: white;
+  border: 1px solid #e9ede8;
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+}
+
+.date-filter-field input:focus {
+  border-color: #8fb6a3;
+  box-shadow: 0 0 0 3px #8fb6a322;
+}
+
+.date-apply-button,
+.date-clear-button {
+  height: 33px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.date-apply-button {
+  background: var(--green);
+  color: white;
+  border: 1px solid var(--green);
+}
+
+.date-apply-button:hover {
+  background: var(--green-dark);
+}
+
+.date-clear-button {
+  background: white;
+  color: #7c8982;
+  border: 1px solid #e9ede8;
+}
+
+.date-clear-button:hover {
+  background: var(--mint);
+  color: var(--green-dark);
+}
+
+.date-filter-error {
+  flex-basis: 100%;
+  color: #bb695a;
+  font-size: 11px;
+  margin: 0;
+}
+
+.date-filter-error:empty {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  .date-filter-bar {
+    gap: 8px;
+  }
+
+  .date-filter-title {
+    flex-basis: 100%;
+  }
+
+  .date-filter-field {
+    flex: 1 1 130px;
+  }
+
+  .date-filter-field input {
+    flex: 1;
+    width: 100%;
+  }
+
+  .date-apply-button,
+  .date-clear-button {
+    flex: 1;
+  }
+}

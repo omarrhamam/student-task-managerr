@@ -92,6 +92,30 @@
               <button class="sort-button" id="sort-button" type="button" aria-label="Toggle sort order">Due date <span aria-hidden="true">⌄</span></button>
             </div>
           </div>
+          <!-- NEW FEATURE: Due-date range filtering -->
+          <div class="date-filter-bar">
+            <span class="date-filter-title">Filter by due date</span>
+
+            <label class="date-filter-field">
+              From
+              <input id="due-from-filter" type="date">
+            </label>
+
+            <label class="date-filter-field">
+              To
+              <input id="due-to-filter" type="date">
+            </label>
+
+            <button class="date-apply-button" id="apply-date-filter" type="button">
+              Apply dates
+            </button>
+
+            <button class="date-clear-button" id="clear-date-filter" type="button">
+              Clear dates
+            </button>
+
+            <p class="date-filter-error" id="date-filter-error" role="alert"></p>
+          </div>
           <div class="task-list" id="task-list" aria-live="polite"></div>
           <div class="loading-state" id="loading-state">Getting your tasks ready…</div>
         </section>
