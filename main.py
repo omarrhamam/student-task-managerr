@@ -214,6 +214,9 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     from task_duplication import register_duplicate_route
     register_duplicate_route(app, get_db, api_error)
 
+    from bulk_delete import register_bulk_delete_route
+    register_bulk_delete_route(app, get_db)
+
     return app
 
 
