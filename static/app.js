@@ -11,11 +11,14 @@ let searchTerm = "";
 let currentPriority = "all";
 let dueFrom = "";
 let dueTo = "";
-let sortAscending = true;
+
+// NEW FEATURE: Priority sorting
+let sortMode = "due_asc";
+
 let toastTimeout;
 let latestLoad = 0;
 
-// NEW FEATURE: Search debounce
+// Search debounce
 let searchTimeout;
 const SEARCH_DELAY = 300;
 
@@ -179,13 +182,43 @@ function renderTasks(taskItems) {
     return;
   }
 
-  const sortedTasks = [...taskItems].sort((a, b) => {
+  // NEW FEATURE: Priority sorting
+  const priorityRank = {
+    high: 3,
+    medium: 2,
+    low: 1,
+  };
+
+  function compareDueDates(a, b, ascending = true) {
     if (!a.due_date) return b.due_date ? 1 : 0;
     if (!b.due_date) return -1;
 
-    return sortAscending
+    return ascending
       ? a.due_date.localeCompare(b.due_date)
       : b.due_date.localeCompare(a.due_date);
+  }
+
+  const sortedTasks = [...taskItems].sort((a, b) => {
+    switch (sortMode) {
+      case "priority_desc":
+        return (
+          priorityRank[b.priority] - priorityRank[a.priority] ||
+          compareDueDates(a, b)
+        );
+
+      case "priority_asc":
+        return (
+          priorityRank[a.priority] - priorityRank[b.priority] ||
+          compareDueDates(a, b)
+        );
+
+      case "due_desc":
+        return compareDueDates(a, b, false);
+
+      case "due_asc":
+      default:
+        return compareDueDates(a, b);
+    }
   });
 
   const fragment = document.createDocumentFragment();
@@ -398,7 +431,7 @@ document.querySelectorAll(".nav-item").forEach((button) => {
   });
 });
 
-// NEW FEATURE: Search debounce
+// Search debounce
 document.querySelector("#search-input").addEventListener("input", (event) => {
   searchTerm = event.target.value.trim();
 
@@ -465,12 +498,49 @@ dueToInput.addEventListener("input", () => {
   dateFilterError.textContent = "";
 });
 
-// Due-date sorting
-document.querySelector("#sort-button").addEventListener("click", (event) => {
-  sortAscending = !sortAscending;
+// NEW FEATURE: Priority and due-date sorting
+const oldSortButton = document.querySelector("#sort-button");
 
-  event.currentTarget.innerHTML =
-    `Due date <span aria-hidden="true">${sortAscending ? "⌄" : "⌃"}</span>`;
+const sortSelect = document.createElement("select");
+
+sortSelect.id = "sort-button";
+sortSelect.className = oldSortButton.className;
+sortSelect.setAttribute("aria-label", "Sort tasks");
+
+const sortOptions = [
+  {
+    value: "due_asc",
+    label: "Due date: Earliest first",
+  },
+  {
+    value: "due_desc",
+    label: "Due date: Latest first",
+  },
+  {
+    value: "priority_desc",
+    label: "Priority: High to low",
+  },
+  {
+    value: "priority_asc",
+    label: "Priority: Low to high",
+  },
+];
+
+for (const option of sortOptions) {
+  const element = document.createElement("option");
+
+  element.value = option.value;
+  element.textContent = option.label;
+
+  sortSelect.append(element);
+}
+
+sortSelect.value = sortMode;
+
+oldSortButton.replaceWith(sortSelect);
+
+sortSelect.addEventListener("change", (event) => {
+  sortMode = event.target.value;
 
   renderTasks(tasks);
 });
