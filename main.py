@@ -35,9 +35,12 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     @app.get("/api/tasks")
     def list_tasks():
         status = request.args.get("status", "").strip()
+        priority = request.args.get("priority", "").strip()
         search = request.args.get("search", "").strip()
         if status and status not in STATUSES:
             return api_error("status must be todo, in_progress, or done", 400)
+        if priority and priority not in PRIORITIES:
+            return api_error("priority must be low, medium, or high", 400)
 
         query = "SELECT * FROM tasks"
         conditions: list[str] = []
@@ -45,6 +48,9 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         if status:
             conditions.append("status = ?")
             values.append(status)
+        if priority:
+            conditions.append("priority = ?")
+            values.append(priority)
         if search:
             conditions.append(
                 "(title LIKE ? ESCAPE '\\' OR course LIKE ? ESCAPE '\\' "
