@@ -1,4 +1,3 @@
-
 const taskList = document.querySelector("#task-list");
 const taskDialog = document.querySelector("#task-dialog");
 const taskForm = document.querySelector("#task-form");
@@ -15,6 +14,10 @@ let dueTo = "";
 let sortAscending = true;
 let toastTimeout;
 let latestLoad = 0;
+
+// NEW FEATURE: Search debounce
+let searchTimeout;
+const SEARCH_DELAY = 300;
 
 const filterNames = {
   all: "All tasks",
@@ -52,6 +55,9 @@ async function requestJson(url, options = {}) {
 }
 
 async function loadTasks() {
+  // Cancel any pending debounced search
+  clearTimeout(searchTimeout);
+
   const loadId = ++latestLoad;
   loadingState.hidden = false;
   taskList.replaceChildren();
@@ -70,7 +76,7 @@ async function loadTasks() {
     params.set("search", searchTerm);
   }
 
-  // NEW FEATURE: Due-date range filtering
+  // Due-date range filtering
   if (dueFrom) {
     params.set("due_from", dueFrom);
   }
@@ -392,18 +398,26 @@ document.querySelectorAll(".nav-item").forEach((button) => {
   });
 });
 
-// Search
+// NEW FEATURE: Search debounce
 document.querySelector("#search-input").addEventListener("input", (event) => {
   searchTerm = event.target.value.trim();
-  loadTasks();
+
+  // Cancel the previous timer whenever the user types
+  clearTimeout(searchTimeout);
+
+  // Wait until the user stops typing for 300 milliseconds
+  searchTimeout = setTimeout(() => {
+    loadTasks();
+  }, SEARCH_DELAY);
 });
 
-// NEW FEATURE: Priority filtering
+// Priority filtering
 document.querySelector("#priority-filter").addEventListener("change", (event) => {
   currentPriority = event.target.value;
   loadTasks();
 });
-// NEW FEATURE: Due-date range filtering
+
+// Due-date range filtering
 const dueFromInput = document.querySelector("#due-from-filter");
 const dueToInput = document.querySelector("#due-to-filter");
 const dateFilterError = document.querySelector("#date-filter-error");
@@ -450,6 +464,7 @@ dueFromInput.addEventListener("input", () => {
 dueToInput.addEventListener("input", () => {
   dateFilterError.textContent = "";
 });
+
 // Due-date sorting
 document.querySelector("#sort-button").addEventListener("click", (event) => {
   sortAscending = !sortAscending;
