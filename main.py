@@ -211,6 +211,9 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
 
         return "", 204
 
+    from task_duplication import register_duplicate_route
+    register_duplicate_route(app, get_db, api_error)
+
     return app
 
 
