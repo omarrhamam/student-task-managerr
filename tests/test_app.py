@@ -1,3 +1,4 @@
+
 import pytest
 
 from main import create_app
@@ -151,3 +152,30 @@ def test_delete_nonexistent_task(client):
     response = client.delete("/api/tasks/999")
 
     assert response.status_code == 404
+
+
+# NEW FEATURE: Priority filtering tests
+
+def test_filter_tasks_by_priority(client):
+    client.post("/api/tasks", json=sample_task(priority="high"))
+    client.post(
+        "/api/tasks",
+        json=sample_task(title="Math homework", priority="low"),
+    )
+    client.post(
+        "/api/tasks",
+        json=sample_task(title="English homework", priority="medium"),
+    )
+
+    response = client.get("/api/tasks?priority=high")
+
+    assert response.status_code == 200
+    assert len(response.json) == 1
+    assert response.json[0]["priority"] == "high"
+
+
+def test_filter_tasks_rejects_invalid_priority(client):
+    response = client.get("/api/tasks?priority=urgent")
+
+    assert response.status_code == 400
+    assert "error" in response.json
