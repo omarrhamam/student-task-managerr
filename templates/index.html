@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='calendar-view.css') }}">
     <script src="{{ url_for('static', filename='theme.js') }}"></script>
     <script src="{{ url_for('static', filename='app.js') }}" defer></script>
   </head>
@@ -122,6 +123,20 @@
             <p class="date-filter-error" id="date-filter-error" role="alert"></p>
           </div>
           <script src="{{ url_for('static', filename='bulk-delete.js') }}" defer></script>
+          <div class="view-switch" role="group" aria-label="Choose a view">
+            <button type="button" data-view="list" aria-pressed="true">List</button>
+            <button type="button" data-view="calendar" aria-pressed="false">Calendar</button>
+          </div>
+          <div class="calendar" id="calendar" hidden>
+            <div class="calendar-bar">
+              <h3 id="calendar-title" aria-live="polite"></h3>
+              <button type="button" id="calendar-previous" aria-label="Previous month">‹</button>
+              <button type="button" id="calendar-today">Today</button>
+              <button type="button" id="calendar-next" aria-label="Next month">›</button>
+            </div>
+            <div class="calendar-grid" id="calendar-grid"></div>
+            <p class="calendar-note" id="calendar-note"></p>
+          </div>
           <div class="task-list" id="task-list" aria-live="polite"></div>
           <div class="loading-state" id="loading-state">Getting your tasks ready…</div>
         </section>
@@ -151,6 +166,7 @@
       </form>
     </dialog>
     <script src="{{ url_for('static', filename='duplicate-task.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='calendar-view.js') }}" defer></script>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>
