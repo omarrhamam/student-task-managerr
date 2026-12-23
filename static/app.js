@@ -578,7 +578,11 @@ taskForm.addEventListener("submit", async (event) => {
 
 // Export tasks to CSV
 function exportTasksToCSV() {
-  if (tasks.length === 0) {
+  const exportTasks = window.studywellOverdue?.isActive()
+    ? window.studywellOverdue.filterOverdue(tasks)
+    : tasks;
+
+  if (exportTasks.length === 0) {
     showToast("There are no tasks to export.");
     return;
   }
@@ -603,7 +607,7 @@ function exportTasksToCSV() {
     return `"${text.replace(/"/g, '""')}"`;
   };
 
-  const rows = tasks.map((task) => [
+  const rows = exportTasks.map((task) => [
     task.title,
     task.course,
     task.description,
@@ -616,14 +620,10 @@ function exportTasksToCSV() {
         : "To do",
   ]);
 
-  const csvContent = [
-    headers,
-    ...rows,
-  ]
+  const csvContent = [headers, ...rows]
     .map((row) => row.map(escapeCSV).join(","))
     .join("\r\n");
 
-  // UTF-8 BOM for correct Arabic and Excel encoding
   const blob = new Blob(
     ["\uFEFF" + csvContent],
     { type: "text/csv;charset=utf-8;" }
@@ -640,8 +640,8 @@ function exportTasksToCSV() {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 
   showToast("Tasks exported successfully!");
 }

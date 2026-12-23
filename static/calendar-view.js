@@ -97,27 +97,57 @@
   }
 
   function renderCalendar() {
-    const days = daysToShow(shownYear, shownMonth);
-    const groups = groupByDueDate(tasks); // "tasks" already follows the search and filters.
+  const days = daysToShow(shownYear, shownMonth);
 
-    document.querySelector("#calendar-title").textContent = new Date(shownYear, shownMonth, 1)
-      .toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const calendarTasks = window.studywellOverdue?.isActive()
+    ? window.studywellOverdue.filterOverdue(tasks)
+    : tasks;
 
-    const weekdays = days.slice(0, 7).map((date) => {
-      const label = document.createElement("div");
-      label.className = "calendar-weekday";
-      label.textContent = date.toLocaleDateString(undefined, { weekday: "short" });
-      return label;
-    });
-    grid.replaceChildren(...weekdays, ...days.map((date) => createDay(date, groups.get(toIsoDate(date)) || [])));
+  const groups = groupByDueDate(calendarTasks);
 
-    const inMonth = days.some((date) => date.getMonth() === shownMonth && groups.has(toIsoDate(date)));
-    const undated = tasks.filter((task) => !task.due_date).length;
-    document.querySelector("#calendar-note").textContent = [
-      !inMonth && "No tasks are due this month.",
-      undated > 0 && `${undated} without a due date: see the list view.`,
-    ].filter(Boolean).join(" ");
-  }
+  document.querySelector("#calendar-title").textContent =
+    new Date(shownYear, shownMonth, 1)
+      .toLocaleDateString(undefined, {
+        month: "long",
+        year: "numeric",
+      });
+
+  const weekdays = days.slice(0, 7).map((date) => {
+    const label = document.createElement("div");
+
+    label.className = "calendar-weekday";
+
+    label.textContent = date.toLocaleDateString(
+      undefined,
+      { weekday: "short" }
+    );
+
+    return label;
+  });
+
+  grid.replaceChildren(
+    ...weekdays,
+    ...days.map((date) =>
+      createDay(date, groups.get(toIsoDate(date)) || [])
+    )
+  );
+
+  const inMonth = days.some(
+    (date) =>
+      date.getMonth() === shownMonth &&
+      groups.has(toIsoDate(date))
+  );
+
+  const undated = calendarTasks.filter(
+    (task) => !task.due_date
+  ).length;
+
+  document.querySelector("#calendar-note").textContent = [
+    !inMonth && "No tasks are due this month.",
+    undated > 0 &&
+      `${undated} without a due date: see the list view.`,
+  ].filter(Boolean).join(" ");
+}
 
   function showView(view) {
     calendar.hidden = view !== "calendar";
