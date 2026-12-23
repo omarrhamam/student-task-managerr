@@ -1,11 +1,13 @@
-
-name: Run Tests
+name: Test and Deploy
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -24,7 +26,35 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pytest
+          pip install pytest pytest-cov playwright
 
       - name: Run tests
-        run: python -m pytest
+        run: python -m pytest --cov=main --cov=bulk_delete --cov=task_duplication --cov-report=term-missing
+
+      - name: Run JavaScript tests
+        run: node --test tests/*.test.cjs
+
+  # Runs only after the tests pass, and only for code that reached main.
+  # It is skipped until the repository variable AZURE_WEBAPP_NAME is set.
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AZURE_WEBAPP_NAME != ''
+    runs-on: ubuntu-latest
+    concurrency: production
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to Azure App Service
+        id: deploy
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: .
+
+      - name: Check that the live app responds
+        env:
+          APP_URL: ${{ steps.deploy.outputs.webapp-url }}
+        run: curl --fail --location --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors "${APP_URL%/}/api/health"
