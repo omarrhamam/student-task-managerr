@@ -1,35 +1,88 @@
-# Student Task Manager
+# Studywell: Student Task Manager
 
-A working full-stack app: Python/Flask backend, browser frontend, and a local SQLite database.
+[![Tests](https://github.com/omarrhamam/student-task-managerr/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/omarrhamam/student-task-managerr/actions/workflows/tests.yml)
 
-## Run the app
+**Live app:** not online yet. The link will be added here when issue #39 is finished.
 
-Install Python 3.10 or later. Double-click `run.bat`. It sets up Flask the first time and opens the app in your browser. Keep the terminal window open while you use the app; press `Ctrl+C` there to stop it.
+## Project overview
 
-## Phase 1 GitHub work
+Studywell helps students keep their university work in one place. Each task has a title and can have a course, a due date, a priority, a status and notes.
 
-These are team activities on GitHub, not extra files in this folder:
+**Features**
 
-1. Invite every teammate to the repository.
-2. Create an **Issue** for each real piece of work. An Issue is like a task card: it says what needs doing, how to know it is finished, and who will do it.
-3. Create a GitHub **Project** with a Board view. Add the Issues and move them through `Backlog`, `Ready`, `In progress`, `In review`, and `Done`. The board is the team's shared progress tracker.
-4. For an assigned Issue, its owner creates a **branch**—a separate workspace for changes—rather than changing `main` directly:
+- Add, edit, complete, reopen and delete tasks
+- Search by title, course or notes
+- Filter by status, priority and due-date range
+- Sort by due date or priority
+- See tasks on a monthly calendar
+- See overdue tasks in their own view
+- Duplicate a task, or delete all completed tasks at once
+- Export tasks to a CSV file for Excel or Google Sheets
+- Switch between light and dark mode
 
-   ```powershell
-   git switch main
-   git pull --ff-only
-   git switch -c feature/3-course-filter
-   ```
+**Built with** Python, Flask, SQLite, HTML, CSS and JavaScript.
 
-5. The owner makes a meaningful change, then records it in a **commit** (a named save point):
+There are no user accounts in this version. Everyone who opens the same copy of the app sees and can change the same tasks, so do not enter private information in the live app.
 
-   ```powershell
-   git add .
-   git commit -m "feat: add course filter (#3)"
-   git push -u origin feature/3-course-filter
-   ```
+## Local setup
 
-6. Open a **pull request** on GitHub. It asks the team to review the branch and merge its change into `main`. Link the Issue with `Closes #3`; get a teammate's review before merging.
-7. Each team member must make and explain their own genuine contribution. Keep commit messages specific and accurate.
+You need [Python 3.10 or later](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads).
 
-Replace `3` and `course-filter` with your actual Issue number and feature. The app already has basic task creation, editing, completion, deletion, search, and status filtering, so choose additional changes your team actually wants.
+**1. Get the code**
+
+```sh
+git clone https://github.com/omarrhamam/student-task-managerr.git
+cd student-task-managerr
+```
+
+**2. Start the app**
+
+On Windows, double-click `run.bat`. It installs Flask the first time and opens the app in your browser.
+
+On macOS or Linux:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python main.py
+```
+
+**3. Open it** at <http://127.0.0.1:5000>. Press `Ctrl+C` in the terminal to stop.
+
+Tasks are saved in `instance/student_tasks.sqlite3` on your computer.
+
+## Run the tests
+
+Activate the virtual environment first: `.venv\Scripts\activate` on Windows, or `source .venv/bin/activate` on macOS and Linux.
+
+```sh
+python -m pip install pytest playwright
+python -m pytest
+node --test tests/overdue-tasks.test.cjs
+```
+
+The browser tests need Google Chrome and are skipped without it. The last command needs [Node.js](https://nodejs.org/).
+
+GitHub Actions runs all tests on every pull request. After a merge into `main`, it also deploys the app once hosting is configured.
+
+## Documentation
+
+| Document | Content |
+| --- | --- |
+| [Requirements](docs/SRS.md) | What the system must do |
+| [Technical documentation](docs/TECHNICAL_DOCUMENTATION.md) | Code structure and API |
+| [Deployment](docs/DEPLOYMENT.md) | How the app goes online |
+| [Milestones](docs/MILESTONES.md) and [Scrum meetings](docs/SCRUM.md) | How the project was planned |
+
+**Diagrams:** [use case](docs/diagrams/use-case.md), [class](docs/diagrams/class.md), [sequence](docs/diagrams/sequence.md), [activity and state](docs/diagrams/activity.md), [database](docs/diagrams/database.md), [architecture](docs/diagrams/architecture.md)
+
+## Team
+
+| Member | Phase 1 | Phase 2 features |
+| --- | --- | --- |
+| Omar | Flask backend | Priority filter, due-date filter |
+| Moataz | JavaScript | Search debounce, priority sorting |
+| Menna | CSS | Dark mode, calendar view |
+| Amr | Project setup | Task duplication, bulk deletion |
+| Nour | HTML | CSV export, overdue view |
