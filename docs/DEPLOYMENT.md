@@ -23,6 +23,7 @@ Under **Settings > Environment variables**, add:
 | --- | --- | --- |
 | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `true` | Installs the packages in `requirements.txt` |
 | `DATABASE` | `/home/data/student_tasks.sqlite3` | `/home` is kept when the app is redeployed; the app folder is not |
+| `WEBSITE_WEBDEPLOY_USE_SCM` | `true` | Enables publish-profile configuration for Linux App Service |
 
 Under **Settings > Configuration**, set the startup command. Azure does not find `main.py` by itself.
 
