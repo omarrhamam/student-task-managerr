@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/omarrhamam/student-task-managerr/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/omarrhamam/student-task-managerr/actions/workflows/tests.yml)
 
-**Live app:** not online yet. The link will be added here when issue #39 is finished.
+**Live app:** [Studywell – Student Task Manager](https://studywell-c2a7duc2acetbgag.austriaeast-01.azurewebsites.net)
 
 ## Project overview
 
