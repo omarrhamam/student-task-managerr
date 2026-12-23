@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
@@ -16,12 +17,14 @@ TASK_FIELDS = {"title", "course", "due_date", "priority", "status", "description
 
 def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     app = Flask(__name__)
+    # On the live server DATABASE points to storage that survives a redeploy.
     app.config.from_mapping(
-        DATABASE=str(Path(app.instance_path) / "student_tasks.sqlite3"),
+        DATABASE=os.environ.get("DATABASE")
+        or str(Path(app.instance_path) / "student_tasks.sqlite3"),
     )
     if test_config:
         app.config.update(test_config)
-    Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+    Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     initialize_database(app)
 
     @app.get("/")
