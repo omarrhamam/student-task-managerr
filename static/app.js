@@ -576,6 +576,81 @@ taskForm.addEventListener("submit", async (event) => {
   }
 });
 
+// Export tasks to CSV
+function exportTasksToCSV() {
+  if (tasks.length === 0) {
+    showToast("There are no tasks to export.");
+    return;
+  }
+
+  const headers = [
+    "Task Name",
+    "Course",
+    "Description",
+    "Due Date",
+    "Priority",
+    "Status",
+  ];
+
+  const escapeCSV = (value) => {
+    let text = String(value ?? "");
+
+    // Prevent spreadsheet formula injection
+    if (/^[\s]*[=+\-@]/.test(text)) {
+      text = "'" + text;
+    }
+
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+
+  const rows = tasks.map((task) => [
+    task.title,
+    task.course,
+    task.description,
+    task.due_date,
+    task.priority,
+    task.status === "in_progress"
+      ? "In progress"
+      : task.status === "done"
+        ? "Completed"
+        : "To do",
+  ]);
+
+  const csvContent = [
+    headers,
+    ...rows,
+  ]
+    .map((row) => row.map(escapeCSV).join(","))
+    .join("\r\n");
+
+  // UTF-8 BOM for correct Arabic and Excel encoding
+  const blob = new Blob(
+    ["\uFEFF" + csvContent],
+    { type: "text/csv;charset=utf-8;" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = `studywell-tasks-${new Date()
+    .toISOString()
+    .slice(0, 10)}.csv`;
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+
+  showToast("Tasks exported successfully!");
+}
+
+// Export button
+document
+  .querySelector("#export-csv-button")
+  .addEventListener("click", exportTasksToCSV);
+
 // Today's date
 document.querySelector("#today-label").textContent =
   new Date().toLocaleDateString(undefined, {
