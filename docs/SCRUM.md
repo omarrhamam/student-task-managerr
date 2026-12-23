@@ -46,7 +46,8 @@ The team discussed the additional project requirements
 and distributed ten new features among the five members.
 
 Each member was assigned two features to implement
-individually.
+individually. The team also agreed who is responsible for
+testing, deployment and documentation.
 
 ### Feature Distribution
 
@@ -57,6 +58,22 @@ individually.
 | Menna | Dark mode | Calendar view |
 | Amr | Task duplication | Bulk deletion of completed tasks |
 | Nour | CSV export | Overdue tasks view |
+
+### Integration, Testing and Deployment Responsibilities
+
+This is the distribution agreed at the meeting, as recorded in
+the project milestones.
+
+| Task | Team Member | Issue |
+|---|---|---|
+| Project milestones and Scrum documentation | Omar | #31, #32 |
+| System design diagrams and SRS | Amr | #33, #34 |
+| Technical documentation and README | Moataz | #35, #36 |
+| Automated testing and deployment pipeline | Menna | #37, #38 |
+| Online deployment and discussion preparation | Nour | #39, #40 |
+
+Some tasks were reassigned later. GitHub Issues show the final
+assignees.
 
 ### Development Approach
 
@@ -76,20 +93,33 @@ individually.
 - Configure automated deployment.
 - Prepare for the final project discussion.
 
+## Progress After Meeting 2
+
+| Result | Pull requests |
+|---|---|
+| Ten features merged | #12, #13, #15 to #20, #42, #44 |
+| Automated tests extended | #43, #45 |
+| Test and deployment pipeline configured | #47 |
+| Diagrams, SRS and technical documentation completed | #48 |
+| README and discussion guide completed | #49, #50 |
+| Application deployed on Azure and linked in the README | #51, #52 |
+
+### Problems Found and Solved
+
+| Problem | Solution |
+|---|---|
+| The overdue view did not work correctly with other features | Integration fixed in #46 |
+| Test files were uploaded to the wrong folder in #43 | Moved to the tests folder in #45 |
+
 ## Additional Team Communication
 
 The team also communicated through group discussions
 during project development to coordinate work and
 follow up on progress.
 
-## Current Development Priorities
+## Next Step
 
-- Final feature integration.
-- System design and UML diagrams.
-- Software Requirements Specification.
-- Technical documentation.
-- Automated testing and deployment.
-- Final discussion preparation.
+Final project discussion.
 
 ## Progress Tracking
 
